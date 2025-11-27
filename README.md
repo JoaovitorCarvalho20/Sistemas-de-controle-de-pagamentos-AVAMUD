@@ -36,7 +36,7 @@ Certifique-se de ter o Python 3 instalado em sua máquina.
 ### 2. Clone o Repositório
 
 ```bash
-git clone <URL_DO_SEU_REPOSITORIO>
+git clone <https://github.com/JoaovitorCarvalho20/Sistemas-de-controle-de-pagamentos-AVAMUD.git>
 cd sistema_avamud
 ```
 
