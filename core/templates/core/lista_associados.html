@@ -1,0 +1,115 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <h2 class="text-secondary fw-bold">Gestão de Associados</h2>
+        <p class="text-muted">Visão geral da associação</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="/admin/core/usuario/add/" class="btn btn-primary shadow-sm">
+            <i class="fas fa-plus"></i> + Novo Associado
+        </a>
+    </div>
+</div>
+
+{% if user.is_staff %}
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3 shadow-sm" style="border:none;">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase mb-2" style="opacity: 0.8">Total em Caixa</h6>
+                <h2 class="fw-bold">R$ {{ dashboard.recebido|floatformat:2 }}</h2>
+                <small class="text-white-50">Total arrecadado (Pago)</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-dark bg-warning mb-3 shadow-sm" style="border:none;">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase mb-2" style="opacity: 0.8">A Receber</h6>
+                <h2 class="fw-bold">R$ {{ dashboard.pendente|floatformat:2 }}</h2>
+                <small>Soma de pendências e atrasos</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-white bg-danger mb-3 shadow-sm" style="border:none;">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase mb-2" style="opacity: 0.8">Inadimplentes</h6>
+                <h2 class="fw-bold">{{ dashboard.inadimplentes }}</h2>
+                <small class="text-white-50">Sócios com pagamentos atrasados</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mb-3">
+    <div class="col-md-6 offset-md-6">
+        <form method="get" action="{% url 'lista_associados' %}">
+            <div class="input-group">
+                <input type="text" name="q" class="form-control" placeholder="Buscar por nome, CPF ou email..." value="{{ request.GET.q|default:'' }}">
+                <button class="btn btn-outline-primary" type="submit">
+                    🔍 Buscar
+                </button>
+                {% if request.GET.q %}
+                    <a href="{% url 'lista_associados' %}" class="btn btn-outline-secondary">Limpar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-custom p-4 border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Nome</th>
+                    <th>CPF</th>
+                    <th>Telefone</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for associado in associados %}
+                <tr>
+                    <td>
+                        <div class="fw-bold">{{ associado.get_full_name|default:associado.username }}</div>
+                        <small class="text-muted">{{ associado.email }}</small>
+                    </td>
+                    <td>{{ associado.cpf|default:"-" }}</td>
+                    <td>{{ associado.telefone|default:"-" }}</td>
+                    <td>
+                        {% if associado.is_inadimplente %}
+                            <span class="badge bg-danger">Inadimplente</span>
+                        {% else %}
+                            <span class="badge bg-success">Regular</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/admin/core/usuario/{{ associado.id }}/change/" class="btn btn-sm btn-outline-primary">Editar</a>
+                        <a href="{% url 'detalhe_associado' associado.id %}" class="btn btn-sm btn-outline-secondary">Ver Pagamentos</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        {% if request.GET.q %}
+                            Nenhum associado encontrado para a busca "<strong>{{ request.GET.q }}</strong>".
+                        {% else %}
+                            Nenhum associado cadastrado.
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

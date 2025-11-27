@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Declaração de Regularidade - {{ associado.get_full_name }}</title>
+    <style>
+        body { font-family: 'Times New Roman', serif; padding: 40px; line-height: 1.6; color: #000; }
+        .header { text-align: center; margin-bottom: 50px; border-bottom: 2px solid #000; padding-bottom: 20px; }
+        .content { margin: 50px 0; font-size: 14pt; text-align: justify; }
+        .footer { margin-top: 100px; text-align: center; }
+        .signature-line { border-top: 1px solid #000; width: 300px; margin: 0 auto; margin-top: 50px; }
+        .alert { color: red; font-weight: bold; border: 1px solid red; padding: 20px; text-align: center; sans-serif; }
+        
+        /* Botão de imprimir que some na hora da impressão real */
+        .no-print { position: fixed; top: 20px; right: 20px; }
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <button onclick="window.print()" style="padding: 10px 20px; cursor: pointer; background: #000; color: #fff; border: none; font-size: 16px;">🖨️ Imprimir</button>
+        <button onclick="window.history.back()" style="padding: 10px 20px; cursor: pointer;">Voltar</button>
+    </div>
+
+    {% if tem_pendencias %}
+        <div class="alert">
+            <h1>🚫 Emissão Bloqueada</h1>
+            <p>O associado <strong>{{ associado.get_full_name }}</strong> possui mensalidades em atraso no sistema.</p>
+            <p>Não é possível emitir a Declaração de Regularidade até que a situação financeira seja regularizada.</p>
+        </div>
+    {% else %}
+        <div class="header">
+            <h2>{{ configuracao.nome_associacao }}</h2>
+            <h3>{{ configuracao.descricao_associacao }}</h3>
+            <p>CNPJ: {{ configuracao.cnpj_associacao }} | {{ configuracao.endereco_associacao }}</p>
+        </div>
+
+        <div class="content">
+            <h1 style="text-align: center; text-decoration: underline; margin-bottom: 40px;">DECLARAÇÃO DE REGULARIDADE</h1>
+
+            <p>
+                Declaramos para os devidos fins que o(a) Sr(a). <strong>{{ associado.get_full_name|upper }}</strong>, 
+                inscrito(a) no CPF sob o nº <strong>{{ associado.cpf|default:"_____________" }}</strong>, 
+                é membro desta associação e encontra-se, nesta data, <strong>REGULAR</strong> com suas obrigações financeiras e estatutárias perante a AVAMUD.
+            </p>
+
+            <p>
+                Esta declaração tem validade de 30 (trinta) dias a partir da data de emissão.
+            </p>
+        </div>
+
+        <div class="footer">
+            <p>Cidade/UF, {{ hoje|date:"d" }} de {{ hoje|date:"F" }} de {{ hoje|date:"Y" }}.</p>
+            
+            <div class="signature-line"></div>
+            <p><strong>Presidente / Tesouraria</strong><br>AVAMUD</p>
+        </div>
+    {% endif %}
+
+</body>
+</html>

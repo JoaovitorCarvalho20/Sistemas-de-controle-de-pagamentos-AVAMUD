@@ -1,0 +1,101 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col">
+        <a href="{% url 'lista_associados' %}" class="btn btn-outline-secondary btn-sm">&larr; Voltar para Lista</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card card-custom h-100">
+            <div class="card-header bg-primary text-white fw-bold">
+                Ficha do Associado
+            </div>
+            <div class="card-body">
+                <h4 class="card-title">{{ associado.get_full_name|default:associado.username }}</h4>
+                <p class="text-muted mb-4">{{ associado.email }}</p>
+
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><strong>CPF:</strong> {{ associado.cpf|default:"-" }}</li>
+                    <li class="list-group-item"><strong>Telefone:</strong> {{ associado.telefone|default:"-" }}</li>
+                    <li class="list-group-item"><strong>Data Entrada:</strong> {{ associado.date_joined|date:"d/m/Y" }}</li>
+                </ul>
+
+                <div class="mt-4">
+                    <h6 class="fw-bold text-secondary">Endereços:</h6>
+                    {% for end in associado.enderecos.all %}
+                        <small class="d-block text-muted mb-2">
+                            {{ end.rua }}, {{ end.numero }} - {{ end.bairro }}<br>
+                            {{ end.cidade }}/{{ end.estado }} - CEP: {{ end.cep }}
+                        </small>
+                    {% empty %}
+                        <small class="text-muted">Sem endereço cadastrado.</small>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="/admin/core/usuario/{{ associado.id }}/change/" class="btn btn-primary btn-sm w-100">Editar Dados</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card card-custom">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-secondary">Histórico de Mensalidades</h5>
+                <a href="/admin/core/pagamento/add/" class="btn btn-success btn-sm">+ Novo Pagamento</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Vencimento</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                            <th>Comprovante</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pg in pagamentos %}
+                        <tr>
+                            <td>{{ pg.data_vencimento|date:"d/m/Y" }}</td>
+                            <td>R$ {{ pg.valor }}</td>
+                            <td>
+                                {% if pg.status == 'PAGO' %}
+                                    <span class="badge bg-success">Pago</span>
+                                    <small class="d-block text-muted" style="font-size: 0.7rem">em {{ pg.data_pagamento|date:"d/m/Y" }}</small>
+                                {% elif pg.status == 'ATRASADO' %}
+                                    <span class="badge bg-danger">Atrasado</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Pendente</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if pg.comprovante %}
+                                    <a href="{{ pg.comprovante.url }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                        📄 Ver Arquivo
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">Nenhum registro financeiro encontrado.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mt-3 text-end">
+            <a href="{% url 'declaracao_regularidade' associado.id %}" class="btn btn-dark">
+                🖨️ Imprimir Declaração de Regularidade
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
